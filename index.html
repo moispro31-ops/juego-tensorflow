@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NÚCLEO 8: Defensa Gestual — 3.° Bachillerato Técnico</title>
+  <link rel="stylesheet" href="../style/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/hand-pose-detection@2.0.1/dist/hand-pose-detection.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="hud">
+      <div class="hud-group">
+        <div class="hud-card">
+          <span class="hud-label">Estudiante</span>
+          <span class="hud-value hud-student-display" style="font-size: 0.88rem;"></span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Vidas</span>
+          <span id="hud-lives" class="hud-value emerald">3</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Puntaje</span>
+          <span id="hud-score" class="hud-value cyan">0</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Tiempo</span>
+          <span id="hud-time" class="hud-value">60.0s</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-card">
+          <span class="hud-label">Mano / Escudo (Mano Cerrada)</span>
+          <span id="hud-hand-state" class="hud-value amber">Buscando mano...</span>
+          <div class="cooldown-bar-wrap">
+            <div id="cooldown-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cam-box">
+      <video id="webcam" playsinline muted></video>
+      <div id="cam-tag">Cámara inactiva</div>
+    </div>
+
+    <div id="start-screen" class="overlay active">
+      <div class="panel">
+        <div class="student-badge">
+          <span class="hud-student-display"></span>
+        </div>
+        <h1>NÚCLEO 8: Defensa Gestual</h1>
+        <p class="subtitle">
+          Guía tu núcleo energético con tu mano frente a la cámara web, esquiva proyectiles de interferencia,
+          recolecta núcleos de carga y cierra la mano para activar el escudo temporal.
+        </p>
+
+        <div class="grid-info">
+          <div class="info-box">
+            <strong>1. Movimiento continuo</strong>
+            <p>Mueve tu mano en el aire para desplazar el núcleo en X/Y mediante la articulación guía seleccionada.</p>
+          </div>
+          <div class="info-box">
+            <strong>2. Habilidad: Escudo pulso</strong>
+            <p>Cierra los dedos hacia la palma (puño) para activar un escudo protector y desintegrar amenazas cercanas.</p>
+          </div>
+          <div class="info-box">
+            <strong>3. Objetivo de partida</strong>
+            <p>Sobrevive 60 segundos o alcanza 1,500 puntos recolectando núcleos azules y evitando los proyectiles rojos.</p>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <label style="font-size: 0.85rem; color: var(--muted);">
+            Articulación guía:
+            <select id="joint-select">
+              <option value="index_tip">Yema del índice (Landmark 8)</option>
+              <option value="palm_center">Centro de palma (Promedio 0, 5, 17)</option>
+            </select>
+          </label>
+
+          <button id="start-btn" class="primary-btn" disabled>Cargando TensorFlow.js...</button>
+        </div>
+        <div id="status-msg">Inicializando visión por computadora...</div>
+      </div>
+    </div>
+
+    <div id="end-screen" class="overlay">
+      <div class="panel">
+        <div class="student-badge">
+          <span class="hud-student-display"></span>
+        </div>
+        <h1 id="end-title">Fin de la Partida</h1>
+        <p id="end-subtitle" class="subtitle"></p>
+
+        <div class="stats-summary">
+          <div class="stat-tile">
+            <span>Puntaje final</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span>Tiempo sobrevivido</span>
+            <strong id="final-time">0.0s</strong>
+          </div>
+          <div class="stat-tile">
+            <span>Rendimiento</span>
+            <strong id="final-rank" style="font-size: 1rem;">—</strong>
+          </div>
+        </div>
+
+        <button id="restart-btn" class="primary-btn">Jugar de nuevo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../tensorflow/handTracking.js"></script>
+  <script src="../java/game.js"></script>
+</body>
+</html>
